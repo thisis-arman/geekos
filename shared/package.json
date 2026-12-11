@@ -1,0 +1,23 @@
+{
+  "name": "@geekos/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Constants, validation schemas, pure domain rules and API types shared by server and client",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.0.5"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0"
+  }
+}

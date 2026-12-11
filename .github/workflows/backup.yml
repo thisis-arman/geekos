@@ -1,0 +1,43 @@
+# Nightly backup (DATA-01). Writes one backup file, encrypts it with BACKUP_PASSPHRASE and keeps
+# it as a workflow artifact for 30 days, so the last 30 nights are always available off-site.
+# Secrets needed: MONGODB_URI and BACKUP_PASSPHRASE. Restore steps: docs/07-runbook.md.
+name: Nightly backup
+
+on:
+  schedule:
+    - cron: '0 20 * * *' # 02:00 in Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Back up the database
+        run: npm run backup -w server -- "$RUNNER_TEMP/backup"
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_LOCATION: GitHub Actions artifact (encrypted)
+      - name: Encrypt it
+        run: |
+          for file in "$RUNNER_TEMP"/backup/*.json.gz; do
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "$file.gpg" "$file"
+            rm "$file"
+          done
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geekos-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/backup/*.gpg
+          retention-days: 30
+          if-no-files-found: error

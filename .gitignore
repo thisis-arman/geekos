@@ -1,0 +1,23 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local database files and caches
+.data/
+
+# Environment files hold secrets: only the examples are committed
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Deploy tooling
+.vercel/

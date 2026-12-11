@@ -1,0 +1,49 @@
+# Runs GeekOS on any Linux server (NFR-26): `docker compose up -d`.
+# Settings come from server/.env (see server/.env.example). With an Atlas cluster, set
+# MONGODB_URI there. To run MongoDB on the same server instead, start with the local-db profile:
+#   docker compose --profile local-db up -d
+# and set MONGODB_URI=mongodb://mongo:27017/geekos?replicaSet=rs0
+services:
+  app:
+    build: .
+    image: geekos
+    restart: unless-stopped
+    env_file: server/.env
+    environment:
+      NODE_ENV: production
+      CLIENT_DIST_DIR: /app/client/dist
+      PORT: '4200'
+      # No outside scheduler here: run the jobs in-process every 5 minutes.
+      RUN_JOBS_EVERY_MINUTES: '5'
+    ports:
+      - '4200:4200'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4200/api/v1/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Optional single-node replica set (transactions need one).
+  mongo:
+    profiles: ['local-db']
+    image: mongo:7
+    restart: unless-stopped
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Starts the replica set the first time, then just reports its state.
+      test:
+        [
+          'CMD',
+          'mongosh',
+          '--quiet',
+          '--eval',
+          "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  mongo-data:

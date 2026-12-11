@@ -1,0 +1,70 @@
+/*
+ * Design tokens from the GeekOS requirements (Life OS look). Components use these names
+ * (bg-card, text-ink-muted, border-line …), never raw hex values, so a theme change is
+ * one edit here.
+ */
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-canvas: #f1f2f6;
+  --color-card: #ffffff;
+  --color-line: #e7e9ef;
+
+  --color-ink: #1b1f2b;
+  --color-ink-soft: #4b5163;
+  --color-ink-muted: #6b7183;
+
+  --color-accent: #1a47d6;
+  --color-accent-soft: #eef2fd;
+
+  --color-good: #15803d;
+  --color-warn: #a15c07;
+  --color-bad: #c2352f;
+
+  /* Department colours (ORG-02); real values come from the departments collection. */
+  --color-dept-vapegeek: #7c5cff;
+  --color-dept-homecore: #1f9d6b;
+  --color-dept-homegeek: #d48a12;
+  --color-dept-audiogeek: #0e8aa0;
+  --color-dept-internal: #9aa0ae;
+
+  --radius-card: 16px;
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard users on every interactive element (NFR-20). */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* NFR-05 / NFR-20: people who ask for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Printed reports (REP-05): white page, no app chrome, cards kept whole. */
+@media print {
+  body {
+    background: white;
+  }
+  .rounded-card {
+    break-inside: avoid;
+  }
+}
